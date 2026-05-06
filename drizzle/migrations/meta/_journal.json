@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1778055005266,
+      "tag": "0000_sad_adam_destine",
+      "breakpoints": true
+    }
+  ]
+}

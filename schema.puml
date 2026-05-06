@@ -1,0 +1,226 @@
+@startuml
+!theme vibrant
+
+title Système de Gestion des Tickets - Diagramme de Classes
+
+' -------------------- ENUMS --------------------
+enum UserRole {
+    super_admin
+    admin
+    employe
+}
+
+enum MissionStatus {
+    en_cours
+    terminee
+    annulee
+    cloturee
+}
+
+enum MissionPriority {
+    urgent
+    normal
+    faible
+}
+
+enum MissionSatisfaction {
+    satisfait
+    moyen
+    non_satisfait
+}
+
+enum LogActionType {
+    user_login
+    user_logout
+    user_connected
+    user_disconnected
+    mission_created
+    mission_updated
+    mission_deleted
+    mission_completed
+    mission_clotured
+    mission_assigned
+    mission_unassigned
+    mission_resigned
+    sub_mission_created
+    sub_mission_updated
+    sub_mission_deleted
+    sub_mission_completed
+    sub_mission_assigned
+    sub_mission_unassigned
+    sub_mission_resigned
+    user_created
+    user_updated
+    user_deleted
+    division_created
+    division_updated
+    division_deleted
+}
+
+enum LoggableType {
+    divisions
+    users
+    missions
+    sub_missions
+    mission_assignments
+    sub_mission_assignments
+    mission_resignations
+}
+
+' -------------------- CLASSES --------------------
+class Division {
+    + id : char(36)
+    + name : varchar(100)
+    + description : text
+    + created_at : timestamp
+    + updated_at : timestamp
+    + deleted_at : timestamp
+}
+
+class User {
+    + id : char(36)
+    + full_name : text
+    + email : varchar(255)
+    + password : varchar(255)
+    + role : UserRole
+    + division_id : char(36)
+    + created_at : timestamp
+    + updated_at : timestamp
+    + deleted_at : timestamp
+    + last_login_at : timestamp
+    + last_logout_at : timestamp
+}
+
+class Mission {
+    + id : char(36)
+    + title : varchar(255)
+    + description : text
+    + status : MissionStatus
+    + priority : MissionPriority
+    + due_date : timestamp
+    + solution : text
+    + division_id : char(36)
+    + created_by : char(36)
+    + created_at : timestamp
+    + updated_at : timestamp
+    + deleted_at : timestamp
+    + completed_at : timestamp
+    + clotured_at : timestamp
+    + satisfaction : MissionSatisfaction
+    + satisfaction_comment : text
+    + satisfied_by : char(36)
+    + satisfied_at : timestamp
+}
+
+class SubMission {
+    + id : char(36)
+    + title : varchar(255)
+    + description : text
+    + status : MissionStatus
+    + priority : MissionPriority
+    + solution : text
+    + order_index : bigint
+    + parent_mission_id : char(36)
+    + created_by : char(36)
+    + created_at : timestamp
+    + updated_at : timestamp
+    + deleted_at : timestamp
+    + completed_at : timestamp
+    + clotured_at : timestamp
+    + satisfaction : MissionSatisfaction
+    + satisfaction_comment : text
+    + satisfied_by : char(36)
+    + satisfied_at : timestamp
+}
+
+class MissionAssignment {
+    + id : char(36)
+    + mission_id : char(36)
+    + user_id : char(36)
+    + assigned_by : char(36)
+    + is_done : boolean
+    + done_at : timestamp
+    + assigned_at : timestamp
+    + unassigned_at : timestamp
+    + resigned_at : timestamp
+    + reason : text
+    + deleted_at : timestamp
+}
+
+class SubMissionAssignment {
+    + id : char(36)
+    + sub_mission_id : char(36)
+    + user_id : char(36)
+    + assigned_by : char(36)
+    + is_done : boolean
+    + done_at : timestamp
+    + assigned_at : timestamp
+    + unassigned_at : timestamp
+    + resigned_at : timestamp
+    + reason : text
+    + deleted_at : timestamp
+}
+
+class MissionResignation {
+    + id : char(36)
+    + mission_id : char(36)
+    + sub_mission_id : char(36)
+    + from_user_id : char(36)
+    + to_user_id : char(36)
+    + resigned_by : char(36)
+    + reason : text
+    + notes : text
+    + resigned_at : timestamp
+    + created_at : timestamp
+    + deleted_at : timestamp
+}
+
+class Log {
+    + id : char(36)
+    + loggable_id : char(36)
+    + loggable_type : LoggableType
+    + action : LogActionType
+    + description : text
+    + user_id : char(36)
+    + created_at : timestamp
+}
+
+' -------------------- RELATIONSHIPS --------------------
+Division ||--o{ User : "contains"
+Division ||--o{ Mission : "has"
+
+User ||--o{ Mission : "creates"
+User ||--o{ SubMission : "creates"
+User ||--o{ MissionAssignment : "assigned to"
+User ||--o{ MissionAssignment : "assigned by"
+User ||--o{ SubMissionAssignment : "assigned to"
+User ||--o{ SubMissionAssignment : "assigned by"
+User ||--o{ MissionResignation : "from user"
+User ||--o{ MissionResignation : "to user"
+User ||--o{ MissionResignation : "resigned by"
+User ||--o{ Mission : "satisfied by"
+User ||--o{ SubMission : "satisfied by"
+User ||--o{ Log : "performs"
+
+Mission ||--o{ SubMission : "has sub-missions"
+Mission ||--o{ MissionAssignment : "has"
+Mission ||--o{ MissionResignation : "has"
+Mission ||--o{ Log : "has logs"
+
+SubMission ||--o{ SubMissionAssignment : "has"
+SubMission ||--o{ MissionResignation : "has"
+SubMission ||--o{ Log : "has logs"
+
+MissionAssignment ||--o{ Log : "has logs"
+SubMissionAssignment ||--o{ Log : "has logs"
+MissionResignation ||--o{ Log : "has logs"
+
+Log }o--|| Division : "loggable"
+Log }o--|| User : "loggable"
+Log }o--|| Mission : "loggable"
+Log }o--|| SubMission : "loggable"
+Log }o--|| MissionAssignment : "loggable"
+Log }o--|| SubMissionAssignment : "loggable"
+Log }o--|| MissionResignation : "loggable"
+
+@enduml
